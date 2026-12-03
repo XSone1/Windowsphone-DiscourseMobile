@@ -1,0 +1,197 @@
+<Page
+    x:Class="DiscourseMobile.Views.LoginPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{StaticResource OledBackgroundBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource HeaderBarBrush}" BorderBrush="#1F2126" BorderThickness="0,0,0,1" Padding="14,12,14,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="账号与高兼容登录" FontSize="18" FontWeight="Bold" Foreground="White" />
+                    <TextBlock x:Name="CurrentStatusText" Text="" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="退出登录" Click="Logout_Click" Background="#3B1A1A" Foreground="#FFD0D0" FontSize="12" Padding="10,5,10,5" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <Border x:Name="StatusBanner" Grid.Row="1" Background="#163822" Padding="12,8,12,8" Visibility="Collapsed">
+            <TextBlock x:Name="StatusBannerText" Foreground="White" FontSize="12" TextWrapping="Wrap" />
+        </Border>
+
+        <Pivot x:Name="LoginPivot" Grid.Row="2">
+
+            <!-- Tab 1: Official User API Key (RSA-2048) -->
+            <PivotItem Header="官方授权 (推荐)" Margin="0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Padding="14,12,14,24">
+                        <Border Background="#12161E" BorderBrush="#223045" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12">
+                            <TextBlock
+                                Text="适用所有支持 SSO / 第三方登录 / 两步验证的 Discourse 站点。若 Lumia 950 浏览器打不开登录页，可关闭「自动跳回本应用」，复制授权链接到电脑或另一台手机浏览器登录授权，再把页面显示的加密口令粘回下方解密即可。"
+                                FontSize="12"
+                                Foreground="#B8D4F5"
+                                TextWrapping="Wrap" />
+                        </Border>
+
+                        <ToggleSwitch
+                            x:Name="UseProtocolRedirectToggle"
+                            Header="授权后尝试自动跳回本应用 (discourse-uwp://)"
+                            OnContent="开启（同机浏览器授权）"
+                            OffContent="关闭（显示口令，方便电脑/别机授权后复制）"
+                            IsOn="False"
+                            Margin="0,0,0,12" />
+
+                        <Button
+                            Content="第 1 步：生成 RSA-2048 授权链接"
+                            HorizontalAlignment="Stretch"
+                            Background="{StaticResource AccentBlueBrush}"
+                            Foreground="White"
+                            Click="GenerateAuthUrl_Click"
+                            Margin="0,0,0,10" />
+
+                        <TextBox
+                            x:Name="GeneratedUrlBox"
+                            Header="生成的授权链接"
+                            IsReadOnly="True"
+                            TextWrapping="Wrap"
+                            MaxHeight="90"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto"
+                            Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="复制链接" HorizontalAlignment="Stretch" Background="#1D2026" Foreground="White" Click="CopyAuthUrl_Click" />
+                            <Button Grid.Column="2" Content="浏览器打开" HorizontalAlignment="Stretch" Background="#1D2026" Foreground="White" Click="OpenAuthUrl_Click" />
+                        </Grid>
+
+                        <TextBox
+                            x:Name="PayloadBox"
+                            Header="第 2 步：粘贴站点返回的加密授权口令（或回调链接）"
+                            PlaceholderText="在此粘贴 Base64 加密口令..."
+                            AcceptsReturn="True"
+                            TextWrapping="Wrap"
+                            MinHeight="90"
+                            Margin="0,0,0,10" />
+
+                        <Button
+                            x:Name="DecryptPayloadBtn"
+                            Content="第 3 步：解密并完成登录"
+                            HorizontalAlignment="Stretch"
+                            Background="#107C10"
+                            Foreground="White"
+                            FontWeight="SemiBold"
+                            Click="DecryptPayload_Click" />
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <!-- Tab 2: Username + Password -->
+            <PivotItem Header="账号密码" Margin="0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Padding="14,12,14,24">
+                        <TextBlock
+                            Text="适用于开启了本地用户名/邮箱密码登录、且无强验证码拦截的 Discourse 站点。"
+                            FontSize="12"
+                            Foreground="{StaticResource SubtleTextBrush}"
+                            TextWrapping="Wrap"
+                            Margin="0,0,0,12" />
+
+                        <TextBox x:Name="UsernameBox" Header="用户名或邮箱" PlaceholderText="username 或 email" Margin="0,0,0,10" />
+                        <PasswordBox x:Name="PasswordBox" Header="密码" PlaceholderText="输入登录密码" Margin="0,0,0,10" />
+                        <TextBox x:Name="TotpBox" Header="两步验证码（如未开启可留空）" PlaceholderText="6 位动态验证码" Margin="0,0,0,16" />
+
+                        <Button
+                            x:Name="PasswordLoginBtn"
+                            Content="直接登录"
+                            HorizontalAlignment="Stretch"
+                            Background="{StaticResource AccentBlueBrush}"
+                            Foreground="White"
+                            FontWeight="SemiBold"
+                            Click="PasswordLogin_Click" />
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <!-- Tab 3: Manual Credential / Cookie / Cloudflare Fallback -->
+            <PivotItem Header="手动凭据/Cookie" Margin="0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Padding="14,12,14,24">
+                        <Border Background="#1B1810" BorderBrush="#4A3D1C" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12">
+                            <TextBlock
+                                Text="高兼容终极兜底：若目标社区套了 Cloudflare 人机盾或关闭了密码登录，可直接在电脑浏览器 F12 复制 Cookie（包含 _t 与 cf_clearance）及相同 User-Agent 粘贴到这里，或填入已有的 User-Api-Key / 管理员 API Key。"
+                                FontSize="12"
+                                Foreground="#F2D79A"
+                                TextWrapping="Wrap" />
+                        </Border>
+
+                        <ComboBox x:Name="ManualModeCombo" Header="凭据类型" HorizontalAlignment="Stretch" SelectionChanged="ManualModeCombo_SelectionChanged" Margin="0,0,0,10">
+                            <ComboBoxItem Content="Cookie 会话（_t / cf_clearance）" Tag="Cookie" />
+                            <ComboBoxItem Content="User-Api-Key（已有个人授权 Key）" Tag="UserApiKey" />
+                            <ComboBoxItem Content="Api-Key + Api-Username" Tag="ApiKey" />
+                        </ComboBox>
+
+                        <StackPanel x:Name="ManualCookiePanel">
+                            <TextBox
+                                x:Name="ManualCookieBox"
+                                Header="Cookie 字符串（可只填 _t 值，或填完整 _t=...; cf_clearance=...）"
+                                PlaceholderText="_t=xxxx; cf_clearance=yyyy"
+                                AcceptsReturn="True"
+                                TextWrapping="Wrap"
+                                MinHeight="72"
+                                Margin="0,0,0,10" />
+                            <TextBox
+                                x:Name="ManualUaBox"
+                                Header="配套 User-Agent（填 cf_clearance 时必须与获取 Cookie 的浏览器一致）"
+                                TextWrapping="Wrap"
+                                Margin="0,0,0,12" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="ManualUserApiKeyPanel" Visibility="Collapsed">
+                            <TextBox x:Name="ManualUserApiKeyBox" Header="User-Api-Key" PlaceholderText="粘贴 User-Api-Key" Margin="0,0,0,10" />
+                            <TextBox x:Name="ManualClientIdBox" Header="Client-Id（可选）" PlaceholderText="可留空" Margin="0,0,0,12" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="ManualApiKeyPanel" Visibility="Collapsed">
+                            <TextBox x:Name="ManualApiKeyBox" Header="Api-Key" PlaceholderText="站点 API Key" Margin="0,0,0,10" />
+                            <TextBox x:Name="ManualApiUserBox" Header="Api-Username" PlaceholderText="对应用户名" Margin="0,0,0,12" />
+                        </StackPanel>
+
+                        <Button
+                            x:Name="SaveManualBtn"
+                            Content="保存并验证当前身份"
+                            HorizontalAlignment="Stretch"
+                            Background="{StaticResource AccentBlueBrush}"
+                            Foreground="White"
+                            FontWeight="SemiBold"
+                            Click="SaveManual_Click"
+                            Margin="0,0,0,10" />
+
+                        <Button
+                            Content="仅测试当前站点连接与登录身份"
+                            HorizontalAlignment="Stretch"
+                            Background="#1D2026"
+                            Foreground="White"
+                            Click="TestIdentity_Click" />
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+        </Pivot>
+
+        <ProgressRing x:Name="BusyRing" Grid.Row="2" Width="42" Height="42" Foreground="{StaticResource AccentBlueBrush}" />
+    </Grid>
+</Page>

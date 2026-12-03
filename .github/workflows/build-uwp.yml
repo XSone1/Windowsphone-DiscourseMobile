@@ -1,0 +1,122 @@
+name: Build Discourse Mobile UWP (ARM + x64)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Detect installed Windows 10 SDK
+        id: sdk
+        shell: powershell
+        run: |
+          $uapRoot = "${env:ProgramFiles(x86)}\Windows Kits\10\Platforms\UAP"
+          $installed = Get-ChildItem $uapRoot -Directory | Select-Object -ExpandProperty Name | Sort-Object -Descending
+          Write-Host "Installed UAP SDKs: $($installed -join ', ')"
+          if ($installed -contains "10.0.19041.0") {
+            $chosen = "10.0.19041.0"
+          } elseif ($installed -contains "10.0.22621.0") {
+            $chosen = "10.0.22621.0"
+          } else {
+            $chosen = $installed | Select-Object -First 1
+          }
+          if (-not $chosen) {
+            throw "No Windows 10 UAP SDK found on runner!"
+          }
+          Write-Host "Selected TargetPlatformVersion: $chosen"
+          echo "version=$chosen" >> $env:GITHUB_OUTPUT
+
+      - name: Generate self-signed sideload certificate
+        id: cert
+        shell: powershell
+        run: |
+          $certDir = "$env:RUNNER_TEMP\uwp_cert"
+          New-Item -ItemType Directory -Force -Path $certDir | Out-Null
+          $pfxPath = "$certDir\DiscourseMobile.pfx"
+          $cerPath = "$certDir\DiscourseMobile_SelfSigned.cer"
+          $passwordPlain = "DiscourseMobileUWP2026!"
+          $securePwd = ConvertTo-SecureString -String $passwordPlain -Force -AsPlainText
+
+          $cert = New-SelfSignedCertificate `
+            -Type Custom `
+            -Subject "CN=DiscourseMobileUWP" `
+            -KeyUsage DigitalSignature `
+            -FriendlyName "DiscourseMobileUWP Sideload Cert" `
+            -CertStoreLocation "Cert:\CurrentUser\My" `
+            -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+
+          Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $securePwd | Out-Null
+          Export-Certificate -Cert $cert -FilePath $cerPath | Out-Null
+
+          echo "pfx=$pfxPath" >> $env:GITHUB_OUTPUT
+          echo "cer=$cerPath" >> $env:GITHUB_OUTPUT
+          echo "pwd=$passwordPlain" >> $env:GITHUB_OUTPUT
+
+      - name: Restore NuGet packages
+        shell: powershell
+        run: |
+          msbuild DiscourseMobile\DiscourseMobile.csproj /t:Restore /p:Configuration=Release /p:Platform=ARM /p:TargetPlatformVersion=${{ steps.sdk.outputs.version }}
+
+      - name: Build ARM (Lumia 950 / Windows 10 Mobile)
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path "artifacts\ARM" | Out-Null
+          $outDir = "$($env:GITHUB_WORKSPACE)/artifacts/ARM/"
+          msbuild DiscourseMobile\DiscourseMobile.csproj `
+            /t:Restore;Build `
+            /p:Configuration=Release `
+            /p:Platform=ARM `
+            /p:TargetPlatformVersion=${{ steps.sdk.outputs.version }} `
+            /p:AppxBundle=Never `
+            /p:UapAppxPackageBuildMode=SideloadOnly `
+            /p:GenerateAppxPackageOnBuild=true `
+            /p:AppxPackageDir="$outDir" `
+            /p:AppxPackageSigningEnabled=true `
+            /p:PackageCertificateKeyFile="${{ steps.cert.outputs.pfx }}" `
+            /p:PackageCertificatePassword="${{ steps.cert.outputs.pwd }}"
+
+          Copy-Item "${{ steps.cert.outputs.cer }}" "artifacts\ARM\DiscourseMobile_SelfSigned.cer" -Force
+
+      - name: Build x64 (Windows 10/11 PC)
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path "artifacts\x64" | Out-Null
+          $outDir = "$($env:GITHUB_WORKSPACE)/artifacts/x64/"
+          msbuild DiscourseMobile\DiscourseMobile.csproj `
+            /t:Restore;Build `
+            /p:Configuration=Release `
+            /p:Platform=x64 `
+            /p:TargetPlatformVersion=${{ steps.sdk.outputs.version }} `
+            /p:AppxBundle=Never `
+            /p:UapAppxPackageBuildMode=SideloadOnly `
+            /p:GenerateAppxPackageOnBuild=true `
+            /p:AppxPackageDir="$outDir" `
+            /p:AppxPackageSigningEnabled=true `
+            /p:PackageCertificateKeyFile="${{ steps.cert.outputs.pfx }}" `
+            /p:PackageCertificatePassword="${{ steps.cert.outputs.pwd }}"
+
+          Copy-Item "${{ steps.cert.outputs.cer }}" "artifacts\x64\DiscourseMobile_SelfSigned.cer" -Force
+
+      - name: Upload Lumia 950 ARM Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: DiscourseMobile-Lumia950-ARM
+          path: artifacts/ARM/**
+
+      - name: Upload Windows PC x64 Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: DiscourseMobile-WindowsPC-x64
+          path: artifacts/x64/**

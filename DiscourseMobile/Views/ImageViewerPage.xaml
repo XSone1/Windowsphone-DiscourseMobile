@@ -1,0 +1,39 @@
+<Page
+    x:Class="DiscourseMobile.Views.ImageViewerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="#000000">
+
+    <Grid>
+        <ScrollViewer
+            x:Name="ZoomScrollViewer"
+            ZoomMode="Enabled"
+            MinZoomFactor="1"
+            MaxZoomFactor="5"
+            HorizontalScrollBarVisibility="Auto"
+            VerticalScrollBarVisibility="Auto"
+            HorizontalScrollMode="Auto"
+            VerticalScrollMode="Auto">
+            <Image x:Name="FullImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </ScrollViewer>
+
+        <TextBlock
+            x:Name="StatusText"
+            Text="正在加载原图..."
+            Foreground="#CCCCCC"
+            FontSize="14"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            TextWrapping="Wrap"
+            Margin="24" />
+
+        <ProgressRing x:Name="LoadingRing" Width="44" Height="44" Foreground="{StaticResource AccentBlueBrush}" />
+    </Grid>
+
+    <Page.BottomAppBar>
+        <CommandBar Background="#0D0E12" Foreground="White">
+            <AppBarButton Icon="Save" Label="保存图片" Click="SaveImage_Click" />
+            <AppBarButton Icon="Globe" Label="原图链接" Click="OpenUrl_Click" />
+        </CommandBar>
+    </Page.BottomAppBar>
+</Page>
