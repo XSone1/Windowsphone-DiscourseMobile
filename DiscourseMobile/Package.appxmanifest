@@ -28,7 +28,7 @@
 
   <Applications>
     <Application Id="App"
-      Executable="$targetnametargetentrypoint$"
+      Executable="DiscourseMobile.exe"
       EntryPoint="DiscourseMobile.App">
       <uap:VisualElements
         DisplayName="Discourse Mobile"
