@@ -17,30 +17,7 @@
 - **完整社区体验**：多站点自由切换、最新 / 热门 / 分类 / 全站搜索 / 通知、发新主题、回复主题、回复指定楼层、Markdown 快捷工具栏、点赞、长贴分页加载后续楼层。
 
 ---
-
-## 一、如何用 GitHub Actions 免费云端打包 `.appx`
-
-本仓库已内置 `.github/workflows/build-uwp.yml`，无需在本机安装 Visual Studio：
-
-1. 在 GitHub 上新建一个仓库（公开或私有均可）。
-2. 将 `D:\documents\gemini workspace\DiscourseMobile` 目录推送到该仓库的 `main` 分支：
-   ```powershell
-   cd "D:\documents\gemini workspace\DiscourseMobile"
-   git init
-   git branch -M main
-   git add .
-   git commit -m "Initial Discourse Mobile UWP"
-   git remote add origin https://github.com/<你的用户名>/<你的仓库名>.git
-   git push -u origin main
-   ```
-3. 打开仓库页面的 **Actions** 标签页，等待 `Build Discourse Mobile UWP (ARM + x64)` 运行完成（约 3~5 分钟）。
-4. 在构建页面底部的 **Artifacts** 中下载：
-   - **`DiscourseMobile-Lumia950-ARM`**（给 Lumia 950 / Windows 10 Mobile 用）
-   - **`DiscourseMobile-WindowsPC-x64`**（可在 Windows 10/11 电脑上直接安装体验）
-
----
-
-## 二、Lumia 950 侧载安装步骤
+## 一、Lumia 950 侧载安装步骤
 
 ### 准备工作（仅需一次）
 打开手机 **设置 → 更新和安全 → 针对开发人员**，开启 **开发人员模式**（如需从电脑网页推送，再打开 **设备发现 / 设备门户 Device Portal**）。
@@ -58,7 +35,7 @@
 
 ---
 
-## 三、登录小贴士（针对不同 Discourse 社区）
+## 二、登录小贴士（针对不同 Discourse 社区）
 
 - **普通自建 Discourse 站**：直接用「账号密码」或「官方授权」即可。
 - **使用 Google/GitHub/第三方 SSO 或 2FA 的站点**：进入底部 **账号 → 官方授权**，关闭「自动跳回本应用」，点「生成 RSA-2048 授权链接」→ 复制链接发到电脑/常用手机浏览器打开并点授权 → 把网页显示的那段 Base64 密文粘回 Lumia 950 点「解密并完成登录」。
