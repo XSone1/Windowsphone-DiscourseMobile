@@ -142,6 +142,7 @@ namespace DiscourseMobile.Services
                     {
                         writer.WriteBytes(bytes);
                         await writer.StoreAsync();
+                        writer.DetachStream();
                     }
                     stream.Seek(0);
                     var bmp = new BitmapImage();

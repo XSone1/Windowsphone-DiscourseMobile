@@ -73,7 +73,6 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path "artifacts\ARM" | Out-Null
-          $outDir = "$($env:GITHUB_WORKSPACE)/artifacts/ARM/"
           msbuild DiscourseMobile\DiscourseMobile.csproj `
             /t:Restore;Build `
             /p:Configuration=Release `
@@ -82,7 +81,7 @@ jobs:
             /p:AppxBundle=Never `
             /p:UapAppxPackageBuildMode=SideloadOnly `
             /p:GenerateAppxPackageOnBuild=true `
-            /p:AppxPackageDir="$outDir" `
+            /p:AppxPackageDir=..\artifacts\ARM\ `
             /p:AppxPackageSigningEnabled=true `
             /p:PackageCertificateKeyFile="${{ steps.cert.outputs.pfx }}" `
             /p:PackageCertificatePassword="${{ steps.cert.outputs.pwd }}"
@@ -93,7 +92,6 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path "artifacts\x64" | Out-Null
-          $outDir = "$($env:GITHUB_WORKSPACE)/artifacts/x64/"
           msbuild DiscourseMobile\DiscourseMobile.csproj `
             /t:Restore;Build `
             /p:Configuration=Release `
@@ -102,7 +100,7 @@ jobs:
             /p:AppxBundle=Never `
             /p:UapAppxPackageBuildMode=SideloadOnly `
             /p:GenerateAppxPackageOnBuild=true `
-            /p:AppxPackageDir="$outDir" `
+            /p:AppxPackageDir=..\artifacts\x64\ `
             /p:AppxPackageSigningEnabled=true `
             /p:PackageCertificateKeyFile="${{ steps.cert.outputs.pfx }}" `
             /p:PackageCertificatePassword="${{ steps.cert.outputs.pwd }}"

@@ -301,7 +301,7 @@
             <AppBarButton Icon="Add" Label="发帖" Click="NewTopic_Click" />
             <AppBarButton Icon="Refresh" Label="刷新" Click="Refresh_Click" />
             <AppBarButton Icon="Contact" Label="账号" Click="Login_Click" />
-            <AppBarButton Icon="World" Label="站点" Click="SiteSwitch_Click" />
+            <AppBarButton Icon="Globe" Label="站点" Click="SiteSwitch_Click" />
         </CommandBar>
     </Page.BottomAppBar>
 </Page>
