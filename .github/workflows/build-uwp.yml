@@ -73,8 +73,9 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path "artifacts\ARM" | Out-Null
-          msbuild DiscourseMobile\DiscourseMobile.csproj `
-            /t:Restore;Build `
+          $logFile = "artifacts\build-arm.log"
+          & msbuild DiscourseMobile\DiscourseMobile.csproj `
+            /t:Build `
             /p:Configuration=Release `
             /p:Platform=ARM `
             /p:TargetPlatformVersion=${{ steps.sdk.outputs.version }} `
@@ -84,7 +85,18 @@ jobs:
             /p:AppxPackageDir=..\artifacts\ARM\ `
             /p:AppxPackageSigningEnabled=true `
             /p:PackageCertificateKeyFile="${{ steps.cert.outputs.pfx }}" `
-            /p:PackageCertificatePassword="${{ steps.cert.outputs.pwd }}"
+            /p:PackageCertificatePassword="${{ steps.cert.outputs.pwd }}" `
+            /fl `
+            "/flp:LogFile=$logFile"
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            if (Test-Path $logFile) {
+              Select-String -Path $logFile -Pattern "error\s+[A-Z0-9]+:|error:" | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_.Line)"
+              }
+            }
+            exit $code
+          }
 
           Copy-Item "${{ steps.cert.outputs.cer }}" "artifacts\ARM\DiscourseMobile_SelfSigned.cer" -Force
 
@@ -92,8 +104,11 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path "artifacts\x64" | Out-Null
-          msbuild DiscourseMobile\DiscourseMobile.csproj `
-            /t:Restore;Build `
+          & msbuild DiscourseMobile\DiscourseMobile.csproj /t:Restore /p:Configuration=Release /p:Platform=x64 /p:TargetPlatformVersion=${{ steps.sdk.outputs.version }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $logFile = "artifacts\build-x64.log"
+          & msbuild DiscourseMobile\DiscourseMobile.csproj `
+            /t:Build `
             /p:Configuration=Release `
             /p:Platform=x64 `
             /p:TargetPlatformVersion=${{ steps.sdk.outputs.version }} `
@@ -103,7 +118,18 @@ jobs:
             /p:AppxPackageDir=..\artifacts\x64\ `
             /p:AppxPackageSigningEnabled=true `
             /p:PackageCertificateKeyFile="${{ steps.cert.outputs.pfx }}" `
-            /p:PackageCertificatePassword="${{ steps.cert.outputs.pwd }}"
+            /p:PackageCertificatePassword="${{ steps.cert.outputs.pwd }}" `
+            /fl `
+            "/flp:LogFile=$logFile"
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            if (Test-Path $logFile) {
+              Select-String -Path $logFile -Pattern "error\s+[A-Z0-9]+:|error:" | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_.Line)"
+              }
+            }
+            exit $code
+          }
 
           Copy-Item "${{ steps.cert.outputs.cer }}" "artifacts\x64\DiscourseMobile_SelfSigned.cer" -Force
 
