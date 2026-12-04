@@ -1,6 +1,6 @@
 # Discourse Mobile (Windows 10 Mobile UWP)
 
-专为 **Lumia 950 / Windows 10 Mobile（1607 / 1703 / 1709，最低兼容 `10.0.14393.0`）** 打造的纯单机原生 Discourse 客户端，同时兼容 Windows 10/11 桌面端。
+专为 **Lumia 950 / Windows 10 Mobile（1607 / 1703 / 1709，最低兼容 `10.0.14393.0`）** 打造的纯单机原生 Discourse 客户端。
 
 ## 核心特点
 
