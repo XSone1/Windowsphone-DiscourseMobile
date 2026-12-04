@@ -39,7 +39,7 @@ namespace DiscourseMobile.Services
             CryptographicKey keyPair = rsa.CreateKeyPair(2048);
 
             IBuffer pubKeyBuffer = keyPair.ExportPublicKey(CryptographicPublicKeyBlobType.X509SubjectPublicKeyInfo);
-            IBuffer privKeyBuffer = keyPair.Export(CryptographicPrivateKeyBlobType.Pkcs8PrivateKeyInfo);
+            IBuffer privKeyBuffer = keyPair.Export(CryptographicPrivateKeyBlobType.Pkcs8RawPrivateKeyInfo);
 
             string pubBase64 = CryptographicBuffer.EncodeToBase64String(pubKeyBuffer);
             string privBase64 = CryptographicBuffer.EncodeToBase64String(privKeyBuffer);
@@ -114,10 +114,10 @@ namespace DiscourseMobile.Services
                 AsymmetricKeyAlgorithmProvider rsa = AsymmetricKeyAlgorithmProvider.OpenAlgorithm(
                     AsymmetricAlgorithmNames.RsaPkcs1);
                 IBuffer privKeyBuffer = CryptographicBuffer.DecodeFromBase64String(pending.PrivateKeyPkcs8Base64);
-                CryptographicKey privateKey = rsa.ImportKeyPair(privKeyBuffer, CryptographicPrivateKeyBlobType.Pkcs8PrivateKeyInfo);
+                CryptographicKey privateKey = rsa.ImportKeyPair(privKeyBuffer, CryptographicPrivateKeyBlobType.Pkcs8RawPrivateKeyInfo);
 
                 IBuffer encryptedBuffer = CryptographicBuffer.DecodeFromBase64String(base64Payload);
-                IBuffer decryptedBuffer = CryptographicEngine.Decrypt(privateKey, encryptedBuffer);
+                IBuffer decryptedBuffer = CryptographicEngine.Decrypt(privateKey, encryptedBuffer, null);
                 string decryptedJson = CryptographicBuffer.ConvertBinaryToString(BinaryStringEncoding.Utf8, decryptedBuffer);
 
                 JsonObject obj = JsonHelper.TryParseObject(decryptedJson);
