@@ -8,15 +8,17 @@
     <Application.Resources>
         <ResourceDictionary>
             <SolidColorBrush x:Key="OledBackgroundBrush" Color="#000000" />
-            <SolidColorBrush x:Key="CardSurfaceBrush" Color="#111214" />
-            <SolidColorBrush x:Key="CardBorderBrush" Color="#24262A" />
-            <SolidColorBrush x:Key="SubtleTextBrush" Color="#9BA0A8" />
-            <SolidColorBrush x:Key="AccentBlueBrush" Color="#0078D7" />
-            <SolidColorBrush x:Key="HeaderBarBrush" Color="#0A0A0C" />
+            <!-- Translucent Windows Metro Tile surfaces (dynamically updated by TileOpacity) -->
+            <SolidColorBrush x:Key="CardSurfaceBrush" Color="#B8101216" />
+            <SolidColorBrush x:Key="CardBorderBrush" Color="#33FFFFFF" />
+            <SolidColorBrush x:Key="HeaderBarBrush" Color="#CC08090C" />
+            <SolidColorBrush x:Key="SubtleTextBrush" Color="#B8C0CC" />
+            <SolidColorBrush x:Key="AccentBlueBrush" Color="{ThemeResource SystemAccentColor}" />
 
             <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
             <conv:StringNotEmptyToVisibilityConverter x:Key="StrToVis" />
             <conv:HexToBrushConverter x:Key="HexToBrush" />
+            <conv:HexToTileBrushConverter x:Key="HexToTileBrush" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

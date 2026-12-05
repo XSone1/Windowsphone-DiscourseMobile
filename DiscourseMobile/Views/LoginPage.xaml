@@ -11,17 +11,20 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{StaticResource HeaderBarBrush}" BorderBrush="#1F2126" BorderThickness="0,0,0,1" Padding="14,12,14,12">
+        <Border Grid.Row="0" Background="{StaticResource HeaderBarBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="14,12,14,12">
             <Grid>
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="4" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Text="账号与高兼容登录" FontSize="18" FontWeight="Bold" Foreground="White" />
+                <Border Grid.Column="0" Background="{ThemeResource SystemControlHighlightAccentBrush}" Margin="0,2,0,2" />
+                <StackPanel Grid.Column="1" Margin="10,0,8,0">
+                    <TextBlock Text="ACCOUNT" FontSize="10" FontWeight="SemiBold" CharacterSpacing="120" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" />
+                    <TextBlock Text="账号与高兼容登录" FontSize="20" FontWeight="SemiLight" Foreground="White" />
                     <TextBlock x:Name="CurrentStatusText" Text="" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <Button Grid.Column="1" Content="退出登录" Click="Logout_Click" Background="#3B1A1A" Foreground="#FFD0D0" FontSize="12" Padding="10,5,10,5" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="退出登录" Click="Logout_Click" Background="#AA401818" Foreground="#FFD0D0" FontSize="12" Padding="10,5,10,5" VerticalAlignment="Center" />
             </Grid>
         </Border>
 
@@ -35,7 +38,7 @@
             <PivotItem Header="官方授权 (推荐)" Margin="0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Padding="14,12,14,24">
-                        <Border Background="#12161E" BorderBrush="#223045" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12">
+                        <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Padding="12" Margin="0,0,0,12">
                             <TextBlock
                                 Text="适用所有支持 SSO / 第三方登录 / 两步验证的 Discourse 站点。若 Lumia 950 浏览器打不开登录页，可关闭「自动跳回本应用」，复制授权链接到电脑或另一台手机浏览器登录授权，再把页面显示的加密口令粘回下方解密即可。"
                                 FontSize="12"
@@ -130,7 +133,7 @@
             <PivotItem Header="手动凭据/Cookie" Margin="0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Padding="14,12,14,24">
-                        <Border Background="#1B1810" BorderBrush="#4A3D1C" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12">
+                        <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="#66F2D79A" BorderThickness="1" Padding="12" Margin="0,0,0,12">
                             <TextBlock
                                 Text="高兼容终极兜底：若目标社区套了 Cloudflare 人机盾或关闭了密码登录，可直接在电脑浏览器 F12 复制 Cookie（包含 _t 与 cf_clearance）及相同 User-Agent 粘贴到这里，或填入已有的 User-Api-Key / 管理员 API Key。"
                                 FontSize="12"

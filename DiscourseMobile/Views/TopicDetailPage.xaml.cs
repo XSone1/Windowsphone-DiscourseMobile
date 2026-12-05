@@ -30,6 +30,10 @@ namespace DiscourseMobile.Views
         protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            var wp = await App.Settings.LoadWallpaperBitmapAsync();
+            WallpaperImage.Source = wp;
+            WallpaperScrim.Visibility = wp != null ? Visibility.Visible : Visibility.Collapsed;
+
             if (e.Parameter is int)
             {
                 _topicId = (int)e.Parameter;
@@ -110,27 +114,36 @@ namespace DiscourseMobile.Views
 
         private UIElement BuildPostCard(PostItem post, double fontSize, bool autoImages)
         {
+            Brush cardBg = Application.Current.Resources["CardSurfaceBrush"] as Brush
+                ?? new SolidColorBrush(Color.FromArgb(200, 16, 18, 22));
+            Brush borderBg = Application.Current.Resources["CardBorderBrush"] as Brush
+                ?? new SolidColorBrush(Color.FromArgb(51, 255, 255, 255));
+            Brush accentBg = Application.Current.Resources["AccentBlueBrush"] as Brush
+                ?? new SolidColorBrush(Color.FromArgb(255, 0, 120, 215));
+
             var card = new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(255, 14, 15, 18)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(255, 34, 37, 42)),
-                BorderThickness = new Thickness(0, 0, 0, 1),
-                Padding = new Thickness(14, 12, 14, 12)
+                Background = cardBg,
+                BorderBrush = borderBg,
+                BorderThickness = new Thickness(1),
+                Margin = new Thickness(10, 0, 10, 8),
+                Padding = new Thickness(12, 12, 12, 12)
             };
 
             var root = new StackPanel();
 
-            // Header row: Avatar + Author + Floor/Time
+            // Header row: Sharp Square Metro Avatar Tile + Author + Floor/Time
             var headerGrid = new Grid { Margin = new Thickness(0, 0, 0, 10) };
             headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
             var avatarBorder = new Border
             {
-                Width = 36,
-                Height = 36,
-                CornerRadius = new CornerRadius(18),
-                Background = new SolidColorBrush(Color.FromArgb(255, 0, 120, 215)),
+                Width = 38,
+                Height = 38,
+                Background = accentBg,
+                BorderBrush = borderBg,
+                BorderThickness = new Thickness(1),
                 Margin = new Thickness(0, 0, 10, 0),
                 VerticalAlignment = VerticalAlignment.Top
             };

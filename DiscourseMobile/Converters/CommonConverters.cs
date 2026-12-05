@@ -39,7 +39,17 @@ namespace DiscourseMobile.Converters
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {
-            string hex = (value as string ?? "").Trim().TrimStart('#');
+            return new SolidColorBrush(ParseHex(value as string, 255));
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, string language)
+        {
+            throw new NotImplementedException();
+        }
+
+        internal static Color ParseHex(string rawHex, byte alpha)
+        {
+            string hex = (rawHex ?? "").Trim().TrimStart('#');
             if (hex.Length == 6)
             {
                 byte r, g, b;
@@ -47,10 +57,23 @@ namespace DiscourseMobile.Converters
                     byte.TryParse(hex.Substring(2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out g) &&
                     byte.TryParse(hex.Substring(4, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out b))
                 {
-                    return new SolidColorBrush(Color.FromArgb(255, r, g, b));
+                    return Color.FromArgb(alpha, r, g, b);
                 }
             }
-            return new SolidColorBrush(Color.FromArgb(255, 0, 120, 215));
+            return Color.FromArgb(alpha, 0, 120, 215);
+        }
+    }
+
+    /// <summary>
+    /// Semi-transparent Windows Phone Start Screen tile tint for Category Grid tiles.
+    /// </summary>
+    public class HexToTileBrushConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, string language)
+        {
+            double op = App.Settings != null ? App.Settings.TileOpacity : 0.72;
+            byte alpha = (byte)Math.Max(70, Math.Min(235, (int)(op * 235)));
+            return new SolidColorBrush(HexToBrushConverter.ParseHex(value as string, alpha));
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, string language)

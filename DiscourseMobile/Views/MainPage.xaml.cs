@@ -37,7 +37,7 @@ namespace DiscourseMobile.Views
 
             LatestListView.ItemsSource = _latestTopics;
             TopListView.ItemsSource = _topTopics;
-            CategoriesListView.ItemsSource = _categories;
+            CategoriesGridView.ItemsSource = _categories;
             CategoryTopicsListView.ItemsSource = _categoryTopics;
             SearchListView.ItemsSource = _searchResults;
             NotificationsListView.ItemsSource = _notifications;
@@ -46,6 +46,7 @@ namespace DiscourseMobile.Views
         protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            await RefreshWallpaperAsync();
             SiteAccount active = App.Settings.GetActiveSite();
             UpdateHeader(active);
 
@@ -55,6 +56,13 @@ namespace DiscourseMobile.Views
                 ResetAllTabs();
                 await LoadLatestAsync(true);
             }
+        }
+
+        private async Task RefreshWallpaperAsync()
+        {
+            var bmp = await App.Settings.LoadWallpaperBitmapAsync();
+            WallpaperImage.Source = bmp;
+            WallpaperScrim.Visibility = bmp != null ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void UpdateHeader(SiteAccount active)
@@ -80,7 +88,7 @@ namespace DiscourseMobile.Views
             _categoriesLoaded = false;
             _notifsLoaded = false;
             CategoryFilterBar.Visibility = Visibility.Collapsed;
-            CategoriesListView.Visibility = Visibility.Visible;
+            CategoriesGridView.Visibility = Visibility.Visible;
             CategoryTopicsListView.Visibility = Visibility.Collapsed;
             HideBanner();
         }
@@ -119,6 +127,12 @@ namespace DiscourseMobile.Views
                     _latestTopics.Add(t);
                 }
                 LoadMoreLatestBtn.Visibility = res.HasMore ? Visibility.Visible : Visibility.Collapsed;
+
+                SiteAccount active = App.Settings.GetActiveSite();
+                LiveTileService.UpdateTopicsTile(
+                    active != null ? active.Name : "Discourse",
+                    _latestTopics,
+                    App.Settings.EnableLiveTile);
             }
             finally
             {
@@ -277,7 +291,7 @@ namespace DiscourseMobile.Views
             _selectedCategory = cat;
             SelectedCategoryTitle.Text = cat.Name;
             CategoryFilterBar.Visibility = Visibility.Visible;
-            CategoriesListView.Visibility = Visibility.Collapsed;
+            CategoriesGridView.Visibility = Visibility.Collapsed;
             CategoryTopicsListView.Visibility = Visibility.Visible;
             await LoadCategoryTopicsAsync(true);
         }
@@ -287,7 +301,7 @@ namespace DiscourseMobile.Views
             _selectedCategory = null;
             CategoryFilterBar.Visibility = Visibility.Collapsed;
             CategoryTopicsListView.Visibility = Visibility.Collapsed;
-            CategoriesListView.Visibility = Visibility.Visible;
+            CategoriesGridView.Visibility = Visibility.Visible;
         }
 
         private void Topic_ItemClick(object sender, ItemClickEventArgs e)

@@ -13,123 +13,191 @@
     </Page.Resources>
 
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+        <Image x:Name="WallpaperImage" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Border x:Name="WallpaperScrim" Background="#55000000" Visibility="Collapsed" />
 
-        <Border Grid.Row="0" Background="{StaticResource HeaderBarBrush}" BorderBrush="#1F2126" BorderThickness="0,0,0,1" Padding="14,12,14,12">
-            <StackPanel>
-                <TextBlock Text="站点管理与兼容设置" FontSize="18" FontWeight="Bold" Foreground="White" />
-                <TextBlock Text="点击已保存站点即可切换；支持添加任意 Discourse 社区" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" />
-            </StackPanel>
-        </Border>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <Border x:Name="StatusBanner" Grid.Row="1" Background="#163822" Padding="12,8,12,8" Visibility="Collapsed">
-            <TextBlock x:Name="StatusBannerText" Foreground="White" FontSize="12" TextWrapping="Wrap" />
-        </Border>
+            <Border Grid.Row="0" Background="{StaticResource HeaderBarBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="14,12,14,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="4" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="{ThemeResource SystemControlHighlightAccentBrush}" Margin="0,2,0,2" />
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                        <TextBlock Text="SETTINGS &amp; TILES" FontSize="10" FontWeight="SemiBold" CharacterSpacing="120" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" />
+                        <TextBlock Text="站点与磁贴外观" FontSize="20" FontWeight="SemiLight" Foreground="White" />
+                        <TextBlock Text="点击已保存站点切换，或自定义透明磁贴壁纸" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-            <StackPanel Padding="14,12,14,24">
-                <TextBlock Text="已保存的社区" FontSize="14" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8" />
+            <Border x:Name="StatusBanner" Grid.Row="1" Background="#CC164A28" Padding="12,8,12,8" Visibility="Collapsed">
+                <TextBlock x:Name="StatusBannerText" Foreground="White" FontSize="12" TextWrapping="Wrap" />
+            </Border>
 
-                <ListView
-                    x:Name="SitesListView"
-                    ItemContainerStyle="{StaticResource FullWidthSiteItemStyle}"
-                    IsItemClickEnabled="True"
-                    ItemClick="Site_ItemClick"
-                    Margin="0,0,0,16">
-                    <ListView.ItemTemplate>
-                        <DataTemplate>
-                            <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12,10,12,10" Margin="0,0,0,8">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="White" />
-                                        <TextBlock Text="{Binding BaseUrl}" FontSize="12" Foreground="#70B5F9" Margin="0,2,0,2" />
-                                        <TextBlock Text="{Binding AuthStatusText}" FontSize="11" Foreground="{StaticResource SubtleTextBrush}" />
-                                    </StackPanel>
-                                    <Button
-                                        Grid.Column="1"
-                                        Content="删除"
-                                        Tag="{Binding Id}"
-                                        Click="DeleteSite_Click"
-                                        Background="#331A1A"
-                                        Foreground="#FFB8B8"
-                                        FontSize="12"
-                                        Padding="10,4,10,4"
-                                        VerticalAlignment="Center" />
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="12,12,12,24">
 
-                <!-- Add New Site Form -->
-                <Border Background="#111318" BorderBrush="#262A32" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Text="添加新的 Discourse 站点" FontSize="15" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10" />
+                    <!-- Windows Tile Appearance & Wallpaper Section -->
+                    <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Padding="12" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Windows 标准磁贴外观" FontSize="15" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,4" />
+                            <TextBlock
+                                Text="开始屏幕图标已设为透明底，固定到桌面后自动透出开始屏幕壁纸；在下方也可以为应用内部选择一张背景图并调节磁贴透明度。"
+                                FontSize="12"
+                                Foreground="{StaticResource SubtleTextBrush}"
+                                TextWrapping="Wrap"
+                                Margin="0,0,0,10" />
 
-                        <TextBox x:Name="NewSiteUrlBox" Header="站点地址（https://...）" PlaceholderText="例如 https://meta.discourse.org" Margin="0,0,0,8" />
-                        <TextBox x:Name="NewSiteNameBox" Header="站点名称（可留空自动获取）" PlaceholderText="自定义显示名称" Margin="0,0,0,8" />
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    Grid.Column="0"
+                                    Content="选择背景壁纸"
+                                    HorizontalAlignment="Stretch"
+                                    Background="{ThemeResource SystemControlHighlightAccentBrush}"
+                                    Foreground="White"
+                                    Click="PickWallpaper_Click" />
+                                <Button
+                                    Grid.Column="2"
+                                    Content="恢复纯黑背景"
+                                    HorizontalAlignment="Stretch"
+                                    Background="#26FFFFFF"
+                                    BorderBrush="{StaticResource CardBorderBrush}"
+                                    BorderThickness="1"
+                                    Foreground="White"
+                                    Click="ClearWallpaper_Click" />
+                            </Grid>
 
-                        <ToggleSwitch
-                            x:Name="NewSiteCertToggle"
-                            Header="兼容旧系统根证书（W10M 1607/1709 推荐开启）"
-                            IsOn="True"
-                            Margin="0,0,0,10" />
+                            <Slider
+                                x:Name="TileOpacitySlider"
+                                Header="磁贴不透明度（越低越透明，透出背景越多）"
+                                Minimum="25"
+                                Maximum="100"
+                                StepFrequency="5"
+                                ValueChanged="TileOpacitySlider_ValueChanged"
+                                Margin="0,0,0,8" />
 
-                        <Button
-                            x:Name="AddSiteBtn"
-                            Content="添加并切换到该站点"
-                            HorizontalAlignment="Stretch"
-                            Background="{StaticResource AccentBlueBrush}"
-                            Foreground="White"
-                            FontWeight="SemiBold"
-                            Click="AddSite_Click"
-                            Margin="0,0,0,10" />
-
-                        <TextBlock Text="快捷填入常见 Discourse 示例：" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" Margin="0,0,0,6" />
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="Discourse Meta" Click="PresetMeta_Click" Background="#1D2026" Foreground="White" FontSize="12" Padding="10,4,10,4" Margin="0,0,8,0" />
-                            <Button Content="Linux.do" Click="PresetLinuxDo_Click" Background="#1D2026" Foreground="White" FontSize="12" Padding="10,4,10,4" />
+                            <ToggleSwitch
+                                x:Name="LiveTileToggle"
+                                Header="开始屏幕动态磁贴（在透明磁贴上滚动显示最新帖）"
+                                Toggled="LiveTileToggle_Toggled" />
                         </StackPanel>
-                    </StackPanel>
-                </Border>
+                    </Border>
 
-                <!-- Global Compatibility & Reading Preferences -->
-                <Border Background="#111318" BorderBrush="#262A32" BorderThickness="1" CornerRadius="4" Padding="12">
-                    <StackPanel>
-                        <TextBlock Text="当前站点与阅读设置" FontSize="15" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10" />
+                    <!-- Saved Sites -->
+                    <TextBlock Text="已保存的社区" FontSize="14" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8" />
 
-                        <ToggleSwitch
-                            x:Name="ActiveSiteCertToggle"
-                            Header="当前站点开启旧系统证书兼容"
-                            Toggled="ActiveSiteCertToggle_Toggled"
-                            Margin="0,0,0,10" />
+                    <ListView
+                        x:Name="SitesListView"
+                        ItemContainerStyle="{StaticResource FullWidthSiteItemStyle}"
+                        IsItemClickEnabled="True"
+                        ItemClick="Site_ItemClick"
+                        Margin="0,0,0,14">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Padding="12,10,12,10" Margin="0,0,0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="4" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="{ThemeResource SystemControlHighlightAccentBrush}" Margin="0,2,0,2" />
+                                        <StackPanel Grid.Column="1" Margin="10,0,8,0">
+                                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="White" />
+                                            <TextBlock Text="{Binding BaseUrl}" FontSize="12" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" Margin="0,2,0,2" />
+                                            <TextBlock Text="{Binding AuthStatusText}" FontSize="11" Foreground="{StaticResource SubtleTextBrush}" />
+                                        </StackPanel>
+                                        <Button
+                                            Grid.Column="2"
+                                            Content="删除"
+                                            Tag="{Binding Id}"
+                                            Click="DeleteSite_Click"
+                                            Background="#AA401818"
+                                            Foreground="#FFD0D0"
+                                            FontSize="12"
+                                            Padding="10,4,10,4"
+                                            VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
 
-                        <ToggleSwitch
-                            x:Name="AutoLoadImagesToggle"
-                            Header="自动加载帖子内图片（关闭可省流加速）"
-                            Toggled="AutoLoadImagesToggle_Toggled"
-                            Margin="0,0,0,10" />
+                    <!-- Add New Site Form -->
+                    <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Padding="12" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="添加新的 Discourse 站点" FontSize="15" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10" />
 
-                        <Slider
-                            x:Name="FontSizeSlider"
-                            Header="帖子正文字号"
-                            Minimum="12"
-                            Maximum="22"
-                            StepFrequency="1"
-                            ValueChanged="FontSizeSlider_ValueChanged" />
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-        </ScrollViewer>
+                            <TextBox x:Name="NewSiteUrlBox" Header="站点地址（https://...）" PlaceholderText="例如 https://meta.discourse.org" Margin="0,0,0,8" />
+                            <TextBox x:Name="NewSiteNameBox" Header="站点名称（可留空自动获取）" PlaceholderText="自定义显示名称" Margin="0,0,0,8" />
 
-        <ProgressRing x:Name="BusyRing" Grid.Row="2" Width="42" Height="42" Foreground="{StaticResource AccentBlueBrush}" />
+                            <ToggleSwitch
+                                x:Name="NewSiteCertToggle"
+                                Header="兼容旧系统根证书（W10M 1607/1709 推荐开启）"
+                                IsOn="True"
+                                Margin="0,0,0,10" />
+
+                            <Button
+                                x:Name="AddSiteBtn"
+                                Content="添加并切换到该站点"
+                                HorizontalAlignment="Stretch"
+                                Background="{ThemeResource SystemControlHighlightAccentBrush}"
+                                Foreground="White"
+                                FontWeight="SemiBold"
+                                Click="AddSite_Click"
+                                Margin="0,0,0,10" />
+
+                            <TextBlock Text="快捷填入常见 Discourse 示例：" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" Margin="0,0,0,6" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Discourse Meta" Click="PresetMeta_Click" Background="#26FFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Foreground="White" FontSize="12" Padding="10,4,10,4" Margin="0,0,8,0" />
+                                <Button Content="Linux.do" Click="PresetLinuxDo_Click" Background="#26FFFFFF" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Foreground="White" FontSize="12" Padding="10,4,10,4" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Reading & Network Preferences -->
+                    <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Padding="12">
+                        <StackPanel>
+                            <TextBlock Text="当前站点与阅读设置" FontSize="15" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10" />
+
+                            <ToggleSwitch
+                                x:Name="ActiveSiteCertToggle"
+                                Header="当前站点开启旧系统证书兼容"
+                                Toggled="ActiveSiteCertToggle_Toggled"
+                                Margin="0,0,0,10" />
+
+                            <ToggleSwitch
+                                x:Name="AutoLoadImagesToggle"
+                                Header="自动加载帖子内图片（关闭可省流加速）"
+                                Toggled="AutoLoadImagesToggle_Toggled"
+                                Margin="0,0,0,10" />
+
+                            <Slider
+                                x:Name="FontSizeSlider"
+                                Header="帖子正文字号"
+                                Minimum="12"
+                                Maximum="22"
+                                StepFrequency="1"
+                                ValueChanged="FontSizeSlider_ValueChanged" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <ProgressRing x:Name="BusyRing" Grid.Row="2" Width="42" Height="42" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" />
+        </Grid>
     </Grid>
 </Page>

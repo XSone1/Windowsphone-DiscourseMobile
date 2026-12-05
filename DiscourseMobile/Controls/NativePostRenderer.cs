@@ -451,10 +451,9 @@ namespace DiscourseMobile.Controls
         {
             var border = new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(255, 20, 22, 26)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(255, 48, 52, 60)),
+                Background = new SolidColorBrush(Color.FromArgb(180, 14, 16, 20)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(64, 255, 255, 255)),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(10, 8, 10, 8),
                 Margin = new Thickness(0, 4, 0, 10)
             };
@@ -533,10 +532,9 @@ namespace DiscourseMobile.Controls
 
             var container = new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(255, 20, 20, 22)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(255, 55, 55, 60)),
+                Background = new SolidColorBrush(Color.FromArgb(170, 18, 20, 24)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(64, 255, 255, 255)),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(8),
                 Margin = new Thickness(0, 4, 0, 10)
             };
@@ -666,10 +664,9 @@ namespace DiscourseMobile.Controls
 
             var container = new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(255, 20, 20, 20)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(255, 45, 45, 45)),
+                Background = new SolidColorBrush(Color.FromArgb(170, 18, 20, 24)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(64, 255, 255, 255)),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(4),
                 Margin = new Thickness(0, 4, 0, 10),
                 HorizontalAlignment = HorizontalAlignment.Left
             };

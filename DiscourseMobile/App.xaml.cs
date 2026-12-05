@@ -40,6 +40,33 @@ namespace DiscourseMobile
                 Api = new DiscourseApiService(Http);
                 Images = new ImageLoaderService(Http);
                 RsaAuth = new RsaUserApiAuthService(Settings);
+                Settings.AppearanceChanged += RefreshThemeBrushes;
+                RefreshThemeBrushes();
+            }
+        }
+
+        public static void RefreshThemeBrushes()
+        {
+            try
+            {
+                double op = Settings != null ? Settings.TileOpacity : 0.72;
+                byte cardAlpha = (byte)Math.Max(60, Math.Min(255, (int)(op * 255)));
+                byte headerAlpha = (byte)Math.Max(90, Math.Min(255, (int)(Math.Min(1.0, op + 0.14) * 255)));
+
+                var cardBrush = Current.Resources["CardSurfaceBrush"] as Windows.UI.Xaml.Media.SolidColorBrush;
+                if (cardBrush != null)
+                {
+                    cardBrush.Color = Color.FromArgb(cardAlpha, 16, 18, 22);
+                }
+
+                var headerBrush = Current.Resources["HeaderBarBrush"] as Windows.UI.Xaml.Media.SolidColorBrush;
+                if (headerBrush != null)
+                {
+                    headerBrush.Color = Color.FromArgb(headerAlpha, 6, 7, 10);
+                }
+            }
+            catch
+            {
             }
         }
 

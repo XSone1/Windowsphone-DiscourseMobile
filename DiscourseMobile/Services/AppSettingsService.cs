@@ -21,13 +21,28 @@ namespace DiscourseMobile.Services
     {
         private const string SitesFileName = "discourse_sites_v1.json";
         private const string PendingAuthFileName = "pending_rsa_auth_v1.json";
+        private const string WallpaperFileName = "app_wallpaper.img";
         private const string KeyActiveSiteId = "ActiveSiteId";
         private const string KeyAutoLoadImages = "AutoLoadImages";
         private const string KeyUseOledBlack = "UseOledBlack";
         private const string KeyPostFontSize = "PostFontSize";
+        private const string KeyEnableLiveTile = "EnableLiveTile";
+        private const string KeyTileOpacity = "TileOpacity";
+        private const string KeyHasWallpaper = "HasWallpaper";
 
         private List<SiteAccount> _sites = new List<SiteAccount>();
         private bool _loaded;
+
+        public event Action AppearanceChanged;
+
+        public void NotifyAppearanceChanged()
+        {
+            Action handler = AppearanceChanged;
+            if (handler != null)
+            {
+                handler();
+            }
+        }
 
         public IReadOnlyList<SiteAccount> Sites
         {
@@ -78,6 +93,106 @@ namespace DiscourseMobile.Services
             set
             {
                 ApplicationData.Current.LocalSettings.Values[KeyPostFontSize] = value;
+            }
+        }
+
+        public bool EnableLiveTile
+        {
+            get
+            {
+                object val = ApplicationData.Current.LocalSettings.Values[KeyEnableLiveTile];
+                return val is bool ? (bool)val : true;
+            }
+            set
+            {
+                ApplicationData.Current.LocalSettings.Values[KeyEnableLiveTile] = value;
+                if (!value)
+                {
+                    LiveTileService.ClearTile();
+                }
+            }
+        }
+
+        public double TileOpacity
+        {
+            get
+            {
+                object val = ApplicationData.Current.LocalSettings.Values[KeyTileOpacity];
+                if (val is double)
+                {
+                    double op = (double)val;
+                    if (op >= 0.25 && op <= 1.0)
+                    {
+                        return op;
+                    }
+                }
+                return 0.72;
+            }
+            set
+            {
+                double clamped = Math.Max(0.25, Math.Min(1.0, value));
+                ApplicationData.Current.LocalSettings.Values[KeyTileOpacity] = clamped;
+                NotifyAppearanceChanged();
+            }
+        }
+
+        public bool HasWallpaper
+        {
+            get
+            {
+                object val = ApplicationData.Current.LocalSettings.Values[KeyHasWallpaper];
+                return val is bool && (bool)val;
+            }
+            private set
+            {
+                ApplicationData.Current.LocalSettings.Values[KeyHasWallpaper] = value;
+            }
+        }
+
+        public async Task SaveWallpaperAsync(StorageFile sourceFile)
+        {
+            if (sourceFile == null) return;
+            await sourceFile.CopyAsync(ApplicationData.Current.LocalFolder, WallpaperFileName, NameCollisionOption.ReplaceExisting);
+            HasWallpaper = true;
+            NotifyAppearanceChanged();
+        }
+
+        public async Task ClearWallpaperAsync()
+        {
+            HasWallpaper = false;
+            try
+            {
+                IStorageItem item = await ApplicationData.Current.LocalFolder.TryGetItemAsync(WallpaperFileName);
+                if (item != null)
+                {
+                    await item.DeleteAsync();
+                }
+            }
+            catch
+            {
+            }
+            NotifyAppearanceChanged();
+        }
+
+        public async Task<Windows.UI.Xaml.Media.Imaging.BitmapImage> LoadWallpaperBitmapAsync()
+        {
+            if (!HasWallpaper) return null;
+            try
+            {
+                IStorageItem item = await ApplicationData.Current.LocalFolder.TryGetItemAsync(WallpaperFileName);
+                StorageFile file = item as StorageFile;
+                if (file == null) return null;
+                using (var stream = await file.OpenAsync(FileAccessMode.Read))
+                {
+                    var bmp = new Windows.UI.Xaml.Media.Imaging.BitmapImage();
+                    bmp.DecodePixelWidth = 1080;
+                    await bmp.SetSourceAsync(stream);
+                    return bmp;
+                }
+            }
+            catch
+            {
+                return null;
             }
         }
 

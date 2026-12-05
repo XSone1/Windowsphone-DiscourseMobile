@@ -5,303 +5,364 @@
     Background="{StaticResource OledBackgroundBrush}">
 
     <Page.Resources>
-        <Style x:Key="FullWidthListItemStyle" TargetType="ListViewItem">
+        <Style x:Key="FullWidthTileListItemStyle" TargetType="ListViewItem">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="0" />
         </Style>
 
-        <DataTemplate x:Key="TopicItemTemplate">
+        <!-- Authentic Sharp-Edged Windows Metro Topic Tile -->
+        <DataTemplate x:Key="TopicTileTemplate">
             <Border
                 Background="{StaticResource CardSurfaceBrush}"
                 BorderBrush="{StaticResource CardBorderBrush}"
-                BorderThickness="0,0,0,1"
-                Padding="14,12,14,12">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                        <Border
-                            Background="{Binding CategoryColorHex, Converter={StaticResource HexToBrush}}"
-                            CornerRadius="3"
-                            Padding="6,1,6,2"
-                            Margin="0,0,8,0"
-                            Visibility="{Binding CategoryName, Converter={StaticResource StrToVis}}">
-                            <TextBlock Text="{Binding CategoryName}" FontSize="11" Foreground="White" FontWeight="SemiBold" />
-                        </Border>
+                BorderThickness="1"
+                Margin="10,4,10,4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="5" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Category Color Strip (Classic Metro Tile Accent) -->
+                    <Border Grid.Column="0" Background="{Binding CategoryColorHex, Converter={StaticResource HexToBrush}}" />
+
+                    <StackPanel Grid.Column="1" Margin="12,10,12,10">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                            <Border
+                                Background="{Binding CategoryColorHex, Converter={StaticResource HexToBrush}}"
+                                Padding="6,1,6,2"
+                                Margin="0,0,8,0"
+                                Visibility="{Binding CategoryName, Converter={StaticResource StrToVis}}">
+                                <TextBlock Text="{Binding CategoryName}" FontSize="11" Foreground="White" FontWeight="SemiBold" />
+                            </Border>
+                            <TextBlock
+                                Text="{Binding TagsSummary}"
+                                FontSize="11"
+                                Foreground="{ThemeResource SystemControlHighlightAccentBrush}"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                Visibility="{Binding TagsSummary, Converter={StaticResource StrToVis}}" />
+                        </StackPanel>
+
                         <TextBlock
-                            Text="{Binding TagsSummary}"
-                            FontSize="11"
-                            Foreground="#70B5F9"
-                            VerticalAlignment="Center"
-                            TextTrimming="CharacterEllipsis"
-                            Visibility="{Binding TagsSummary, Converter={StaticResource StrToVis}}" />
+                            Text="{Binding Title}"
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            TextWrapping="Wrap"
+                            MaxLines="3"
+                            Margin="0,0,0,6" />
+
+                        <TextBlock
+                            Text="{Binding StatsLine}"
+                            FontSize="12"
+                            Foreground="{StaticResource SubtleTextBrush}"
+                            TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-
-                    <TextBlock
-                        Text="{Binding Title}"
-                        FontSize="16"
-                        FontWeight="SemiBold"
-                        Foreground="White"
-                        TextWrapping="Wrap"
-                        MaxLines="3"
-                        Margin="0,0,0,6" />
-
-                    <TextBlock
-                        Text="{Binding StatsLine}"
-                        FontSize="12"
-                        Foreground="{StaticResource SubtleTextBrush}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
+                </Grid>
             </Border>
         </DataTemplate>
     </Page.Resources>
 
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+        <!-- Optional Full-Bleed Wallpaper Layer (like Windows 10 Mobile Start Screen) -->
+        <Image x:Name="WallpaperImage" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Border x:Name="WallpaperScrim" Background="#55000000" Visibility="Collapsed" />
 
-        <!-- Top Site Header -->
-        <Border Grid.Row="0" Background="{StaticResource HeaderBarBrush}" BorderBrush="#1F2126" BorderThickness="0,0,0,1" Padding="14,10,14,10">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0">
-                    <TextBlock x:Name="SiteTitleText" Text="Discourse Mobile" FontSize="18" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis" />
-                    <TextBlock x:Name="AuthSubtitleText" Text="游客模式" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <Button
-                    Grid.Column="1"
-                    Content="切换站点"
-                    Click="SiteSwitch_Click"
-                    Background="#1D1F24"
-                    Foreground="White"
-                    FontSize="12"
-                    Padding="10,5,10,5"
-                    VerticalAlignment="Center" />
-            </Grid>
-        </Border>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <!-- Error / Status Banner -->
-        <Border x:Name="StatusBanner" Grid.Row="1" Background="#3B1A1A" Padding="12,8,12,8" Visibility="Collapsed">
-            <TextBlock x:Name="StatusBannerText" Foreground="#FFD0D0" FontSize="12" TextWrapping="Wrap" />
-        </Border>
-
-        <!-- Main Pivot (Classic Windows 10 Mobile UX) -->
-        <Pivot x:Name="MainPivot" Grid.Row="2" SelectionChanged="MainPivot_SelectionChanged">
-
-            <!-- Tab 0: Latest -->
-            <PivotItem Header="最新" Margin="0">
+            <!-- Windows Metro App Header -->
+            <Border Grid.Row="0" Background="{StaticResource HeaderBarBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="14,10,14,10">
                 <Grid>
-                    <ListView
-                        x:Name="LatestListView"
-                        ItemTemplate="{StaticResource TopicItemTemplate}"
-                        ItemContainerStyle="{StaticResource FullWidthListItemStyle}"
-                        IsItemClickEnabled="True"
-                        ItemClick="Topic_ItemClick">
-                        <ListView.Footer>
-                            <Border Padding="14,12,14,20">
-                                <Button
-                                    x:Name="LoadMoreLatestBtn"
-                                    Content="加载更多主题"
-                                    HorizontalAlignment="Stretch"
-                                    Background="#181A1F"
-                                    Foreground="White"
-                                    Click="LoadMoreLatest_Click"
-                                    Visibility="Collapsed" />
-                            </Border>
-                        </ListView.Footer>
-                    </ListView>
-                    <ProgressRing x:Name="LatestRing" Width="42" Height="42" Foreground="{StaticResource AccentBlueBrush}" />
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="4" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="{ThemeResource SystemControlHighlightAccentBrush}" Margin="0,2,0,2" />
+
+                    <StackPanel Grid.Column="1" Margin="10,0,8,0">
+                        <TextBlock Text="DISCOURSE MOBILE" FontSize="10" FontWeight="SemiBold" CharacterSpacing="120" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" />
+                        <TextBlock x:Name="SiteTitleText" Text="Discourse" FontSize="20" FontWeight="SemiLight" Foreground="White" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="AuthSubtitleText" Text="游客模式" FontSize="11" Foreground="{StaticResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <Button
+                        Grid.Column="2"
+                        Content="站点/外观"
+                        Click="SiteSwitch_Click"
+                        Background="{StaticResource CardSurfaceBrush}"
+                        BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1"
+                        Foreground="White"
+                        FontSize="12"
+                        Padding="10,6,10,6"
+                        VerticalAlignment="Center" />
                 </Grid>
-            </PivotItem>
+            </Border>
 
-            <!-- Tab 1: Top -->
-            <PivotItem Header="热门" Margin="0">
-                <Grid>
-                    <ListView
-                        x:Name="TopListView"
-                        ItemTemplate="{StaticResource TopicItemTemplate}"
-                        ItemContainerStyle="{StaticResource FullWidthListItemStyle}"
-                        IsItemClickEnabled="True"
-                        ItemClick="Topic_ItemClick">
-                        <ListView.Footer>
-                            <Border Padding="14,12,14,20">
-                                <Button
-                                    x:Name="LoadMoreTopBtn"
-                                    Content="加载更多热门"
-                                    HorizontalAlignment="Stretch"
-                                    Background="#181A1F"
-                                    Foreground="White"
-                                    Click="LoadMoreTop_Click"
-                                    Visibility="Collapsed" />
-                            </Border>
-                        </ListView.Footer>
-                    </ListView>
-                    <ProgressRing x:Name="TopRing" Width="42" Height="42" Foreground="{StaticResource AccentBlueBrush}" />
-                </Grid>
-            </PivotItem>
+            <!-- Error / Status Banner -->
+            <Border x:Name="StatusBanner" Grid.Row="1" Background="#CC4A1414" Padding="12,8,12,8" Visibility="Collapsed">
+                <TextBlock x:Name="StatusBannerText" Foreground="#FFE0E0" FontSize="12" TextWrapping="Wrap" />
+            </Border>
 
-            <!-- Tab 2: Categories -->
-            <PivotItem Header="分类" Margin="0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <Border x:Name="CategoryFilterBar" Grid.Row="0" Background="#14161A" Padding="12,8,12,8" Visibility="Collapsed">
-                        <Grid>
+            <!-- Classic Windows 10 Mobile Pivot -->
+            <Pivot x:Name="MainPivot" Grid.Row="2" SelectionChanged="MainPivot_SelectionChanged">
+
+                <!-- Tab 0: Latest -->
+                <PivotItem Header="最新" Margin="0">
+                    <Grid>
+                        <ListView
+                            x:Name="LatestListView"
+                            ItemTemplate="{StaticResource TopicTileTemplate}"
+                            ItemContainerStyle="{StaticResource FullWidthTileListItemStyle}"
+                            IsItemClickEnabled="True"
+                            ItemClick="Topic_ItemClick"
+                            Padding="0,4,0,0">
+                            <ListView.Footer>
+                                <Border Padding="10,8,10,20">
+                                    <Button
+                                        x:Name="LoadMoreLatestBtn"
+                                        Content="加载更多主题"
+                                        HorizontalAlignment="Stretch"
+                                        Background="{StaticResource CardSurfaceBrush}"
+                                        BorderBrush="{StaticResource CardBorderBrush}"
+                                        BorderThickness="1"
+                                        Foreground="White"
+                                        Click="LoadMoreLatest_Click"
+                                        Visibility="Collapsed" />
+                                </Border>
+                            </ListView.Footer>
+                        </ListView>
+                        <ProgressRing x:Name="LatestRing" Width="42" Height="42" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" />
+                    </Grid>
+                </PivotItem>
+
+                <!-- Tab 1: Top -->
+                <PivotItem Header="热门" Margin="0">
+                    <Grid>
+                        <ListView
+                            x:Name="TopListView"
+                            ItemTemplate="{StaticResource TopicTileTemplate}"
+                            ItemContainerStyle="{StaticResource FullWidthTileListItemStyle}"
+                            IsItemClickEnabled="True"
+                            ItemClick="Topic_ItemClick"
+                            Padding="0,4,0,0">
+                            <ListView.Footer>
+                                <Border Padding="10,8,10,20">
+                                    <Button
+                                        x:Name="LoadMoreTopBtn"
+                                        Content="加载更多热门"
+                                        HorizontalAlignment="Stretch"
+                                        Background="{StaticResource CardSurfaceBrush}"
+                                        BorderBrush="{StaticResource CardBorderBrush}"
+                                        BorderThickness="1"
+                                        Foreground="White"
+                                        Click="LoadMoreTop_Click"
+                                        Visibility="Collapsed" />
+                                </Border>
+                            </ListView.Footer>
+                        </ListView>
+                        <ProgressRing x:Name="TopRing" Width="42" Height="42" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" />
+                    </Grid>
+                </PivotItem>
+
+                <!-- Tab 2: Categories (Authentic Windows Phone Start Screen Tile Wall!) -->
+                <PivotItem Header="分类磁贴" Margin="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Border x:Name="CategoryFilterBar" Grid.Row="0" Background="{StaticResource HeaderBarBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="12,8,12,8" Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="SelectedCategoryTitle" FontSize="15" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Content="返回磁贴墙" Click="BackToCategories_Click" FontSize="12" Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Foreground="White" Padding="10,4,10,4" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Windows Standard Translucent Metro Tile Grid -->
+                        <GridView
+                            x:Name="CategoriesGridView"
+                            Grid.Row="1"
+                            Padding="8,8,8,16"
+                            IsItemClickEnabled="True"
+                            ItemClick="Category_ItemClick"
+                            SelectionMode="None">
+                            <GridView.ItemContainerStyle>
+                                <Style TargetType="GridViewItem">
+                                    <Setter Property="Margin" Value="4" />
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                                </Style>
+                            </GridView.ItemContainerStyle>
+                            <GridView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Width="160"
+                                        Height="116"
+                                        Background="{Binding ColorHex, Converter={StaticResource HexToTileBrush}}"
+                                        BorderBrush="#40FFFFFF"
+                                        BorderThickness="1"
+                                        Padding="10,8,10,8">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <TextBlock
+                                                Grid.Row="0"
+                                                Text="{Binding TopicCount}"
+                                                FontSize="22"
+                                                FontWeight="Light"
+                                                Foreground="#EEFFFFFF"
+                                                HorizontalAlignment="Right" />
+
+                                            <TextBlock
+                                                Grid.Row="1"
+                                                Text="{Binding Description}"
+                                                FontSize="11"
+                                                Foreground="#CCFFFFFF"
+                                                TextWrapping="Wrap"
+                                                MaxLines="2"
+                                                VerticalAlignment="Center"
+                                                TextTrimming="CharacterEllipsis" />
+
+                                            <TextBlock
+                                                Grid.Row="2"
+                                                Text="{Binding DisplayTitle}"
+                                                FontSize="14"
+                                                FontWeight="SemiBold"
+                                                Foreground="White"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </GridView.ItemTemplate>
+                        </GridView>
+
+                        <ListView
+                            x:Name="CategoryTopicsListView"
+                            Grid.Row="1"
+                            Visibility="Collapsed"
+                            ItemTemplate="{StaticResource TopicTileTemplate}"
+                            ItemContainerStyle="{StaticResource FullWidthTileListItemStyle}"
+                            IsItemClickEnabled="True"
+                            ItemClick="Topic_ItemClick"
+                            Padding="0,4,0,0">
+                            <ListView.Footer>
+                                <Border Padding="10,8,10,20">
+                                    <Button
+                                        x:Name="LoadMoreCatBtn"
+                                        Content="加载更多主题"
+                                        HorizontalAlignment="Stretch"
+                                        Background="{StaticResource CardSurfaceBrush}"
+                                        BorderBrush="{StaticResource CardBorderBrush}"
+                                        BorderThickness="1"
+                                        Foreground="White"
+                                        Click="LoadMoreCat_Click"
+                                        Visibility="Collapsed" />
+                                </Border>
+                            </ListView.Footer>
+                        </ListView>
+
+                        <ProgressRing x:Name="CategoryRing" Grid.Row="1" Width="42" Height="42" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" />
+                    </Grid>
+                </PivotItem>
+
+                <!-- Tab 3: Search -->
+                <PivotItem Header="搜索" Margin="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="10,10,10,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="SelectedCategoryTitle" FontSize="14" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="返回全部分类" Click="BackToCategories_Click" FontSize="12" Background="#252830" Foreground="White" Padding="8,4,8,4" />
+                            <TextBox x:Name="SearchBox" PlaceholderText="输入关键词搜索全站帖子..." KeyDown="SearchBox_KeyDown" Margin="0,0,6,0" />
+                            <Button Grid.Column="1" Content="搜索" Background="{ThemeResource SystemControlHighlightAccentBrush}" Foreground="White" Click="SearchButton_Click" Padding="14,6,14,6" />
                         </Grid>
-                    </Border>
-
-                    <ListView
-                        x:Name="CategoriesListView"
-                        Grid.Row="1"
-                        ItemContainerStyle="{StaticResource FullWidthListItemStyle}"
-                        IsItemClickEnabled="True"
-                        ItemClick="Category_ItemClick">
-                        <ListView.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="14,12,14,12">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="6" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Background="{Binding ColorHex, Converter={StaticResource HexToBrush}}" CornerRadius="2" Margin="0,2,0,2" />
-                                        <StackPanel Grid.Column="1" Margin="10,0,8,0">
-                                            <TextBlock Text="{Binding DisplayTitle}" FontSize="16" FontWeight="SemiBold" Foreground="White" />
-                                            <TextBlock
-                                                Text="{Binding Description}"
-                                                FontSize="12"
-                                                Foreground="{StaticResource SubtleTextBrush}"
-                                                TextWrapping="Wrap"
-                                                MaxLines="2"
-                                                Margin="0,3,0,0"
-                                                Visibility="{Binding Description, Converter={StaticResource StrToVis}}" />
+                        <ListView
+                            x:Name="SearchListView"
+                            Grid.Row="1"
+                            ItemContainerStyle="{StaticResource FullWidthTileListItemStyle}"
+                            IsItemClickEnabled="True"
+                            ItemClick="SearchResult_ItemClick">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Margin="10,4,10,4" Padding="12,10,12,10">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding TopicTitle}" FontSize="15" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                            <TextBlock Text="{Binding Blurb}" FontSize="13" Foreground="#D4D8DF" TextWrapping="Wrap" MaxLines="3" Margin="0,0,0,6" />
+                                            <TextBlock Text="{Binding MetaLine}" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" />
                                         </StackPanel>
-                                        <TextBlock Grid.Column="2" Text="{Binding TopicCount}" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" VerticalAlignment="Center" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
-
-                    <ListView
-                        x:Name="CategoryTopicsListView"
-                        Grid.Row="1"
-                        Visibility="Collapsed"
-                        ItemTemplate="{StaticResource TopicItemTemplate}"
-                        ItemContainerStyle="{StaticResource FullWidthListItemStyle}"
-                        IsItemClickEnabled="True"
-                        ItemClick="Topic_ItemClick">
-                        <ListView.Footer>
-                            <Border Padding="14,12,14,20">
-                                <Button
-                                    x:Name="LoadMoreCatBtn"
-                                    Content="加载更多主题"
-                                    HorizontalAlignment="Stretch"
-                                    Background="#181A1F"
-                                    Foreground="White"
-                                    Click="LoadMoreCat_Click"
-                                    Visibility="Collapsed" />
-                            </Border>
-                        </ListView.Footer>
-                    </ListView>
-
-                    <ProgressRing x:Name="CategoryRing" Grid.Row="1" Width="42" Height="42" Foreground="{StaticResource AccentBlueBrush}" />
-                </Grid>
-            </PivotItem>
-
-            <!-- Tab 3: Search -->
-            <PivotItem Header="搜索" Margin="0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <Grid Grid.Row="0" Margin="12,10,12,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="SearchBox" PlaceholderText="输入关键词搜索全站帖子..." KeyDown="SearchBox_KeyDown" Margin="0,0,8,0" />
-                        <Button Grid.Column="1" Content="搜索" Background="{StaticResource AccentBlueBrush}" Foreground="White" Click="SearchButton_Click" Padding="14,6,14,6" />
+                                    </Border>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <ProgressRing x:Name="SearchRing" Grid.Row="1" Width="42" Height="42" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" />
                     </Grid>
-                    <ListView
-                        x:Name="SearchListView"
-                        Grid.Row="1"
-                        ItemContainerStyle="{StaticResource FullWidthListItemStyle}"
-                        IsItemClickEnabled="True"
-                        ItemClick="SearchResult_ItemClick">
-                        <ListView.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="14,12,14,12">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding TopicTitle}" FontSize="15" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" Margin="0,0,0,4" />
-                                        <TextBlock Text="{Binding Blurb}" FontSize="13" Foreground="#CCCCCC" TextWrapping="Wrap" MaxLines="3" Margin="0,0,0,6" />
-                                        <TextBlock Text="{Binding MetaLine}" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
-                    <ProgressRing x:Name="SearchRing" Grid.Row="1" Width="42" Height="42" Foreground="{StaticResource AccentBlueBrush}" />
-                </Grid>
-            </PivotItem>
+                </PivotItem>
 
-            <!-- Tab 4: Notifications -->
-            <PivotItem Header="通知" Margin="0">
-                <Grid>
-                    <TextBlock
-                        x:Name="NotifLoginHint"
-                        Text="请先点击底部「账号」登录当前站点以查看回复和点赞通知。"
-                        Foreground="{StaticResource SubtleTextBrush}"
-                        FontSize="14"
-                        TextWrapping="Wrap"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Margin="24"
-                        Visibility="Collapsed" />
-                    <ListView
-                        x:Name="NotificationsListView"
-                        ItemContainerStyle="{StaticResource FullWidthListItemStyle}"
-                        IsItemClickEnabled="True"
-                        ItemClick="Notification_ItemClick">
-                        <ListView.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="14,12,14,12">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding SummaryLine}" FontSize="13" Foreground="#70B5F9" Margin="0,0,0,4" />
-                                        <TextBlock Text="{Binding TopicTitle}" FontSize="15" Foreground="White" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
-                    <ProgressRing x:Name="NotifRing" Width="42" Height="42" Foreground="{StaticResource AccentBlueBrush}" />
-                </Grid>
-            </PivotItem>
+                <!-- Tab 4: Notifications -->
+                <PivotItem Header="通知" Margin="0">
+                    <Grid>
+                        <Border x:Name="NotifLoginHint" Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Padding="16" Margin="18" VerticalAlignment="Center" Visibility="Collapsed">
+                            <TextBlock
+                                Text="请先点击底部「账号」登录当前站点以查看回复和点赞通知。"
+                                Foreground="White"
+                                FontSize="14"
+                                TextWrapping="Wrap" />
+                        </Border>
+                        <ListView
+                            x:Name="NotificationsListView"
+                            ItemContainerStyle="{StaticResource FullWidthTileListItemStyle}"
+                            IsItemClickEnabled="True"
+                            ItemClick="Notification_ItemClick"
+                            Padding="0,4,0,0">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Margin="10,4,10,4" Padding="12,10,12,10">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding SummaryLine}" FontSize="13" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" Margin="0,0,0,4" />
+                                            <TextBlock Text="{Binding TopicTitle}" FontSize="15" Foreground="White" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <ProgressRing x:Name="NotifRing" Width="42" Height="42" Foreground="{ThemeResource SystemControlHighlightAccentBrush}" />
+                    </Grid>
+                </PivotItem>
 
-        </Pivot>
+            </Pivot>
+        </Grid>
     </Grid>
 
     <Page.BottomAppBar>
-        <CommandBar Background="#0D0E12" Foreground="White">
+        <CommandBar Background="{StaticResource HeaderBarBrush}" Foreground="White">
             <AppBarButton Icon="Add" Label="发帖" Click="NewTopic_Click" />
             <AppBarButton Icon="Refresh" Label="刷新" Click="Refresh_Click" />
             <AppBarButton Icon="Contact" Label="账号" Click="Login_Click" />
-            <AppBarButton Icon="Globe" Label="站点" Click="SiteSwitch_Click" />
+            <AppBarButton Icon="Globe" Label="站点/外观" Click="SiteSwitch_Click" />
         </CommandBar>
     </Page.BottomAppBar>
 </Page>

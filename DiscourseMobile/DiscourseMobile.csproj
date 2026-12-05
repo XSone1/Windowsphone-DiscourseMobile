@@ -105,6 +105,7 @@
     <Compile Include="Services\DiscourseApiService.cs" />
     <Compile Include="Services\DiscourseHttpClient.cs" />
     <Compile Include="Services\ImageLoaderService.cs" />
+    <Compile Include="Services\LiveTileService.cs" />
     <Compile Include="Services\RsaUserApiAuthService.cs" />
     <Compile Include="Views\ComposerPage.xaml.cs">
       <DependentUpon>ComposerPage.xaml</DependentUpon>
@@ -131,7 +132,9 @@
     </AppxManifest>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Assets\LargeTile.scale-200.png" />
     <Content Include="Assets\LockScreenLogo.scale-200.png" />
+    <Content Include="Assets\SmallTile.scale-200.png" />
     <Content Include="Assets\SplashScreen.scale-200.png" />
     <Content Include="Assets\Square150x150Logo.scale-200.png" />
     <Content Include="Assets\Square44x44Logo.scale-200.png" />

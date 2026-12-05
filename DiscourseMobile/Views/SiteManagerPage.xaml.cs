@@ -1,7 +1,9 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using DiscourseMobile.Models;
-using DiscourseMobile.Services;
+using Windows.Storage;
+using Windows.Storage.Pickers;
 using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -21,10 +23,18 @@ namespace DiscourseMobile.Views
             SitesListView.ItemsSource = _sites;
         }
 
-        protected override void OnNavigatedTo(NavigationEventArgs e)
+        protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
             ReloadListAndPrefs();
+            await RefreshWallpaperAsync();
+        }
+
+        private async Task RefreshWallpaperAsync()
+        {
+            var bmp = await App.Settings.LoadWallpaperBitmapAsync();
+            WallpaperImage.Source = bmp;
+            WallpaperScrim.Visibility = bmp != null ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void ReloadListAndPrefs()
@@ -40,16 +50,63 @@ namespace DiscourseMobile.Views
             ActiveSiteCertToggle.IsOn = active != null ? active.IgnoreCertificateErrors : true;
             AutoLoadImagesToggle.IsOn = App.Settings.AutoLoadImages;
             FontSizeSlider.Value = App.Settings.PostFontSize;
+            TileOpacitySlider.Value = Math.Round(App.Settings.TileOpacity * 100.0);
+            LiveTileToggle.IsOn = App.Settings.EnableLiveTile;
             _initializing = false;
         }
 
         private void ShowBanner(string message, bool isError)
         {
             StatusBanner.Background = new SolidColorBrush(isError
-                ? Color.FromArgb(255, 65, 24, 24)
-                : Color.FromArgb(255, 18, 66, 36));
+                ? Color.FromArgb(204, 74, 20, 20)
+                : Color.FromArgb(204, 22, 74, 40));
             StatusBannerText.Text = message ?? "";
             StatusBanner.Visibility = Visibility.Visible;
+        }
+
+        private async void PickWallpaper_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var picker = new FileOpenPicker();
+                picker.SuggestedStartLocation = PickerLocationId.PicturesLibrary;
+                picker.ViewMode = PickerViewMode.Thumbnail;
+                picker.FileTypeFilter.Add(".jpg");
+                picker.FileTypeFilter.Add(".jpeg");
+                picker.FileTypeFilter.Add(".png");
+
+                StorageFile file = await picker.PickSingleFileAsync();
+                if (file != null)
+                {
+                    await App.Settings.SaveWallpaperAsync(file);
+                    await RefreshWallpaperAsync();
+                    ShowBanner("已应用背景壁纸！拖动下方「磁贴不透明度」可实时预览透底效果。", false);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowBanner("选择壁纸失败：" + ex.Message, true);
+            }
+        }
+
+        private async void ClearWallpaper_Click(object sender, RoutedEventArgs e)
+        {
+            await App.Settings.ClearWallpaperAsync();
+            await RefreshWallpaperAsync();
+            ShowBanner("已清除背景壁纸，恢复纯黑 OLED 底色。", false);
+        }
+
+        private void TileOpacitySlider_ValueChanged(object sender, Windows.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+        {
+            if (_initializing) return;
+            App.Settings.TileOpacity = e.NewValue / 100.0;
+        }
+
+        private void LiveTileToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            App.Settings.EnableLiveTile = LiveTileToggle.IsOn;
+            ShowBanner(LiveTileToggle.IsOn ? "已开启开始屏幕透明动态磁贴更新。" : "已关闭动态磁贴并清空磁贴内容。", false);
         }
 
         private void Site_ItemClick(object sender, ItemClickEventArgs e)
